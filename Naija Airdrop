@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Naija Airdrop Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dark: {
+              bg: '#0f172a',
+              card: '#1e293b',
+              hover: '#334155',
+              border: '#475569'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-dark-bg text-gray-100 min-h-screen">
+  <!-- Header -->
+  <header class="bg-dark-card border-b border-dark-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-white">🇳🇬 Naija Airdrop Tracker</h1>
+          <p class="text-gray-400 text-sm mt-1">Track your crypto airdrops and testnet opportunities</p>
+        </div>
+        <button 
+          id="addAirdropBtn"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 sm:px-6 py-2.5 rounded-lg font-medium transition-colors shadow-lg shadow-emerald-900/30 text-sm sm:text-base"
+        >
+          + Add New Airdrop
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Stats Overview -->
+    <div id="statsSection" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div class="bg-dark-card border border-dark-border rounded-xl p-5 shadow-lg">
+        <p class="text-gray-400 text-sm font-medium">Total Airdrops</p>
+        <p id="totalAirdrops" class="text-3xl font-bold text-white mt-2">0</p>
+      </div>
+      <div class="bg-dark-card border border-dark-border rounded-xl p-5 shadow-lg">
+        <p class="text-gray-400 text-sm font-medium">Active Projects</p>
+        <p id="activeProjects" class="text-3xl font-bold text-emerald-500 mt-2">0</p>
+      </div>
+      <div class="bg-dark-card border border-dark-border rounded-xl p-5 shadow-lg">
+        <p class="text-gray-400 text-sm font-medium">Completed Tasks</p>
+        <p id="completedTasks" class="text-3xl font-bold text-blue-500 mt-2">0</p>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="text-center py-16 hidden">
+      <div class="text-6xl mb-4">📦</div>
+      <h2 class="text-2xl font-bold text-gray-300 mb-2">No Airdrops Yet</h2>
+      <p class="text-gray-500 mb-6">Start tracking your crypto opportunities by adding your first airdrop</p>
+      <button 
+        id="emptyStateBtn"
+        class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-lg font-medium transition-colors inline-flex items-center gap-2"
+      >
+        <span>+</span> Add Your First Airdrop
+      </button>
+    </div>
+
+    <!-- Airdrop List -->
+    <div id="airdropList" class="grid grid-cols-1 gap-6">
+      <!-- Airdrops will be dynamically added here -->
+    </div>
+  </main>
+
+  <!-- Modal for Add/Edit Airdrop -->
+  <div id="modalOverlay" class="hidden fixed inset-0 bg-black bg-opacity-75 z-50 flex items-center justify-center p-4">
+    <div class="bg-dark-card border border-dark-border rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 bg-dark-card border-b border-dark-border p-6 flex items-center justify-between">
+        <h2 id="modalTitle" class="text-2xl font-bold text-white">Add New Airdrop</h2>
+        <button id="closeModal" class="text-gray-400 hover:text-white transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      
+      <form id="airdropForm" class="p-6 space-y-6">
+        <!-- Project Name -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Project Name *</label>
+          <input 
+            type="text" 
+            id="projectName" 
+            required
+            placeholder="e.g., LayerZero, zkSync"
+            class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+          >
+        </div>
+
+        <!-- Blockchain -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Blockchain *</label>
+          <select 
+            id="blockchain" 
+            required
+            class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+          >
+            <option value="">Select blockchain</option>
+            <option value="Ethereum">Ethereum</option>
+            <option value="Solana">Solana</option>
+            <option value="Arbitrum">Arbitrum</option>
+            <option value="Optimism">Optimism</option>
+            <option value="Polygon">Polygon</option>
+            <option value="zkSync">zkSync</option>
+            <option value="Starknet">Starknet</option>
+            <option value="Base">Base</option>
+            <option value="Scroll">Scroll</option>
+            <option value="Linea">Linea</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <!-- Tasks -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Tasks to Complete *</label>
+          <div id="tasksList" class="space-y-2 mb-3">
+            <!-- Tasks will be added here -->
+          </div>
+          <button 
+            type="button" 
+            id="addTaskBtn"
+            class="text-emerald-500 hover:text-emerald-400 font-medium text-sm flex items-center gap-1"
+          >
+            <span>+</span> Add Task
+          </button>
+        </div>
+
+        <!-- Deadline -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Deadline</label>
+          <input 
+            type="date" 
+            id="deadline"
+            class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+          >
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Notes</label>
+          <textarea 
+            id="notes" 
+            rows="4"
+            placeholder="Add any additional notes or requirements..."
+            class="w-full bg-dark-bg border border-dark-border rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex gap-3 pt-4 border-t border-dark-border">
+          <button 
+            type="submit"
+            class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
+          >
+            Save Airdrop
+          </button>
+          <button 
+            type="button"
+            id="cancelBtn"
+            class="px-6 py-3 bg-dark-bg hover:bg-dark-hover border border-dark-border text-gray-300 rounded-lg font-medium transition-colors"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
